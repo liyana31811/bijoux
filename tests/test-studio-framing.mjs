@@ -8,7 +8,7 @@ globalThis.window=globalThis;
 globalThis.document={getElementById:()=>({textContent:''}),createElement:()=>({style:{},getContext:()=>({})}),documentElement:{style:{}}};
 globalThis.localStorage={getItem:()=>null};globalThis.location={href:'https://localhost/'};
 Function(html.match(/<script id="stock">([\s\S]*?)<\/script>/)[1])();
-const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn};})();')();
+const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE};})();')();
 const ctx=Gb({}),camera=new qi.PerspectiveCamera(20,1,.5,60);camera.updateMatrixWorld(true);
 const ringBases=["素圈","碎钻圈","扭绳圈","三石戒","排戒","交绕圈","分叉圈","花丝圈","双环圈","椭圆花丝圈","扇纹花丝圈","卷草花丝圈","七石花戒","花冠围镶","递减钻肩","双排宽戒","水滴透空","水滴圆芯","马眼透空","马眼圆芯"];
 const recipes=[...ringBases.map(base=>"戒指，"+base+"，白金，钻石，名字：试"+base),
@@ -63,3 +63,18 @@ assert.match(html,/multiply\(p\.Q\)\.multiply\(new qt\(\)\.setFromEuler\(new Qn\
 assert.match(html,/new Qn\(\.\.\.studioJewelryTurn\(_\.d\)\)/);
 assert.match(html,/A\.every\(v=>v===0\)\?studioJewelryTurn\(p\.d\):p\.d\.turn/);
 console.log('Studio photo framing regression passed: centered rings/ears/chains, unified ring presentation, preserved pendant crops and other categories, mounted/partial/unmounted equivalence and exact restoration after failure.');
+
+// Real auction necklace stand must resolve its half-path factory once, then sample it.
+const velvet=new qi.MeshStandardMaterial(), auctionStand=JE(ctx,{userData:{velvets:[velvet,velvet,velvet,velvet]}}).kinds.necklace();
+for(const recipe of ['项链，珠串链，黄金，珍珠，8毫米，名字：满珠','项链，满钻链，白金，四爪，圆形，钻石，5毫米，名字：满钻']){
+ const parsed=mt(recipe);assert.ok(parsed.ok,recipe);
+ const model=cE(ctx,parsed.ok,'auction-regression');
+ assert.ok(model.o.userData.fullStrand);
+ const path=auctionStand.seat(model).drape;
+ assert.equal(typeof path(),'function');
+ for(const progress of [0,.2,.6,1,.6,.2,0]){
+  model.o.userData.drape(path,progress);
+  model.o.traverse(n=>{if(n.isInstancedMesh)assert.ok(Array.from(n.instanceMatrix.array).every(Number.isFinite),recipe)});
+ }
+ console.log('PASS auction full strand',recipe);
+}

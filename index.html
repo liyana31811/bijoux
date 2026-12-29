@@ -8010,7 +8010,7 @@ function fullNeckMesh(n,e){
  o.userData.morph=f=>{detail(f);if(mode>=0&&Math.abs(mode-f)<1e-4)return;mode=f;let l=seat(-p.half),s=seat(p.half),C=l.clone().lerp(s,.5).lerp(heldClasp,f);lay(j=>seat(j).lerp(held(j),f),C)};
  // On auction cushions supply a geometry-specific half-path. Use real held oval
  // on inspection and release the tucked rear first, as on other necklace types.
- o.userData.drape=(M,f=0)=>{detail(f);if(lastDrape!==M){lastDrape=M;drapePoints=new Map;for(let j=-p.half;j<=p.half;j++){let v=M(Math.abs(j)*p.pitch);v.x=Math.abs(v.x)*Math.sign(j);drapePoints.set(j,v)}drapeC=drapePoints.get(-p.half).clone().lerp(drapePoints.get(p.half),.5)}
+ o.userData.drape=(M,f=0)=>{detail(f);if(lastDrape!==M){lastDrape=M;const path=M();drapePoints=new Map;for(let j=-p.half;j<=p.half;j++){let v=path(Math.abs(j)*p.pitch);v.x=Math.abs(v.x)*Math.sign(j);drapePoints.set(j,v)}drapeC=drapePoints.get(-p.half).clone().lerp(drapePoints.get(p.half),.5)}
   mode=-1;lay(j=>{let z=drapePoints.get(j).clone(),rear=yn(3,12,-z.z),release=yn(0,.32,f);return z.lerp(held(j),Vt(f,release,rear))},drapeC.clone().lerp(heldClasp,f))};
  o.userData.morph(1);return{o,unit:1,cy:0,fit:[53*sc+r+2,73*sc+r+2],zmin:.72,turn:[.03,-.18,0],lift}
 }
