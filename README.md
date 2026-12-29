@@ -93,7 +93,7 @@ A little interactive 3D jewelry box for designing, examining, collecting, arrang
 
 ### Aru
 
-下载 [Bijoux 安装包（ZIP）](bijoux-v1.0.zip)（[文件校验](SHA256SUMS)），任选一种方式安装：
+下载 [Bijoux 安装包（ZIP）](https://raw.githubusercontent.com/liyana31811/bijoux/main/bijoux-v1.0.zip)（[文件校验](SHA256SUMS)），任选一种方式安装：
 
 - 在 Aru 的「应用导入」中导入 ZIP。
 - 或将 ZIP 作为附件发送给 Aru 中的协作者，请协作者帮忙安装。
