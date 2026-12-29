@@ -17,13 +17,11 @@ def output():
         raise ValueError("Missing canonical Aru tool declaration")
     spec = json.loads(tools.group(1))
     assert len({a["id"] for a in spec["actions"]}) == len(spec["actions"]) > 0
-    font = re.search(r'<script type="text/plain" id="t-aurore">([A-Za-z0-9+/=]+)</script>', html)
     palette = re.findall(r'html\[data-v=(?:wine|green|navy|violet|rose|moon|champ)\]\{--lining-bg:[^}]+\}',html)
-    assert font and len(palette)==7, "Missing canonical loading font/palette"
+    assert len(palette)==7, "Missing canonical lining palette"
     template = (ROOT / "shell/template.html").read_text(encoding="utf-8")
     for key, value in {
         "__TOOL_JSON__": tools.group(1),
-        "__FONT_DATA__": font.group(1),
         "__PALETTE__": "".join(palette),
         "__GAME_SIZE__": str(len(game)),
     }.items():
