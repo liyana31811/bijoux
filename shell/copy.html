@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bijoux · 复制云端外壳</title>
+<style>
+:root{color-scheme:dark;--gold:#e3c088;color:#f6eadb;background:#1b1718;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:42px 20px}main{max-width:520px;margin:auto}h1{font-size:25px;font-weight:550;margin:0 0 6px;color:var(--gold)}p{margin:8px 0 22px;color:#cfc0b2}button,a{font:inherit}button{display:block;width:100%;min-height:52px;border:1px solid var(--gold);border-radius:12px;padding:12px;background:var(--gold);color:#241c17;font-weight:600;margin:14px 0;cursor:pointer}button:disabled{opacity:.45;cursor:wait}button.secondary{color:var(--gold);background:transparent;font-weight:400}#status{min-height:3em;color:#e3c088;overflow-wrap:anywhere}textarea{width:100%;min-height:112px;background:#231f21;color:#e5d5c6;border:1px solid #65594a;border-radius:9px;padding:10px;font:13px/1.6 monospace;resize:vertical}small{color:#bbac9e}details{margin-top:22px}summary{cursor:pointer;color:var(--gold)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>复制完整云端外壳</h1>
+<p>在原 Aru 应用的「代码」里替换全部代码，不要重新导入或新建卡片。</p>
+<button id="copy" disabled>复制完整代码</button>
+<button class="secondary" id="download" disabled>下载源码文本</button>
+<p id="status" role="status" aria-live="polite">正在读取仓库最新外壳…</p>
+<button class="secondary" id="retry" hidden>重新读取</button>
+<details id="manual"><summary>手动复制备用</summary>
+<button class="secondary" id="select" disabled>选中全部代码</button>
+<textarea id="source" readonly spellcheck="false" aria-label="完整外壳源码"></textarea>
+<small>点击「选中全部代码」，再使用系统复制。</small></details>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const copy=$("copy"),download=$("download"),select=$("select"),retry=$("retry"),status=$("status"),field=$("source"),manual=$("manual");
+let source="";
+const controls=enabled=>{for(const b of [copy,download,select])b.disabled=!enabled};
+async function load(){
+  controls(false);retry.hidden=true;source="";field.value="";status.textContent="正在读取仓库最新外壳…";
+  try{
+    const q="?v="+Date.now();
+    const [code,sums]=await Promise.all([fetch("./index.html"+q,{cache:"no-store"}),fetch("../SHA256SUMS"+q,{cache:"no-store"})]);
+    if(!code.ok||!sums.ok)throw new Error("暂时无法读取仓库");
+    const bytes=await code.arrayBuffer();
+    const hash=(await sums.text()).match(/^([a-f0-9]{64})\s+shell\/index\.html\s*$/m)?.[1];
+    if(!hash)throw new Error("未找到版本校验");
+    if(crypto.subtle){
+      const calculated=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+      if(calculated!==hash)throw new Error("版本正在同步，请重试");
+    }
+    const full=new TextDecoder().decode(bytes);
+    if(!full.startsWith("<!doctype html>")||!full.includes('id="aru-miniapp"'))throw new Error("读取的不是外壳源码");
+    source=full;field.value=full;controls(true);status.textContent="已准备完整源码（"+bytes.byteLength.toLocaleString()+" 字节），可以一次复制。";
+  }catch(e){status.textContent=e.message||"读取失败，请重试";retry.hidden=false}
+}
+function selectAll(){manual.open=true;field.focus();field.select();field.setSelectionRange(0,source.length)}
+function fallback(){selectAll();if(document.execCommand("copy")){status.textContent="已复制完整代码。现在回到原 Aru 卡片粘贴。"}else status.textContent="已选中全部代码，请点击系统的复制命令。"}
+copy.addEventListener("click",()=>{
+  if(!source)return;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(source).then(()=>{status.textContent="已复制完整代码。现在回到原 Aru 卡片粘贴。"},()=>{try{fallback()}catch{status.textContent="请使用下方手动复制备用。";manual.open=true}});
+  }else try{fallback()}catch{manual.open=true;status.textContent="请使用下方手动复制备用。"}
+});
+download.addEventListener("click",()=>{
+  if(!source)return;
+  const url=URL.createObjectURL(new Blob([source],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");
+  a.href=url;a.download="Bijoux-云端外壳完整源码.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+select.addEventListener("click",()=>{selectAll();status.textContent="已选中全部代码，请点击系统的复制命令。"});
+retry.addEventListener("click",load);
+load();
+})();
+</script>
+</body>
+</html>

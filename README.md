@@ -102,6 +102,8 @@ A little interactive 3D jewelry box for designing, examining, collecting, arrang
 
 云端版会运行本仓库发布的新游戏代码，请只使用信任的仓库。游戏本体会自动更新，Aru 的协作者工具声明则随已安装的外壳保存；若工具有新增或修改，需要在原应用中更新外壳代码（或重新导入并迁移存档）。同一张云端卡的藏品及聊天连接保留在自己的 Aru 应用内。想二改并保留自动更新，可 fork 本仓库、启用自己的 GitHub Pages，把外壳代码里的 `gameURL` 改成自己的页面网址。
 
+已安装云端版、只需替换原卡代码时，打开 [一键复制完整外壳](https://liyana31811.github.io/bijoux/shell/copy.html)，点击复制，再在原应用的代码编辑器中整段替换；也可下载源码文本。无需新建应用。
+
 在 Aru 中任选一种方式安装：
 
 - 在 Aru 的「应用导入」中导入 ZIP。
