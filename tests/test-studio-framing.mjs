@@ -1,0 +1,60 @@
+// Execute the production recipe parser, model builders and perspective framing
+// without a renderer; test real visible geometry incl. instanced mesh transforms.
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(process.argv[2]||'index.html','utf8');
+const source=html.slice(html.lastIndexOf('<script>')+8,html.indexOf('async function tL('));
+globalThis.window=globalThis;
+globalThis.document={getElementById:()=>({textContent:''}),createElement:()=>({style:{},getContext:()=>({})}),documentElement:{style:{}}};
+globalThis.localStorage={getItem:()=>null};globalThis.location={href:'https://localhost/'};
+Function(html.match(/<script id="stock">([\s\S]*?)<\/script>/)[1])();
+const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry};})();')();
+const ctx=Gb({}),camera=new qi.PerspectiveCamera(20,1,.5,60);camera.updateMatrixWorld(true);
+const recipes=[
+ '耳坠，耳圈，黄金，珍珠，6毫米，名字：秋千',
+ '耳坠，耳圈，黄金，珍珠，3毫米，名字：小秋千',
+ '耳坠，耳圈，黄金，珍珠，7毫米，名字：风铃',
+ '耳坠，耳钉，白金，包镶，圆形，海蓝宝，6毫米，名字：晴岚',
+ '耳坠，耳钩，黄金，包镶，水滴，粉碧玺，7毫米，名字：细语',
+ '耳坠，长坠，白金，四爪，水滴，海蓝宝，7毫米，名字：长坠',
+ '耳坠，中长坠，白金，四爪，圆形，蓝宝石，6.8毫米，名字：中坠',
+ '耳坠，排钻耳圈，白金，钻石，2.5毫米，名字：钻圈',
+ '手链，细链，黄金，隔镶，珍珠，名字：碎步',
+ '手链，细链，黄金，素链，挂星星，名字：小星',
+ '戒指，素圈，黄金，珍珠，7毫米，名字：初雪',
+ '戒指，扭绳圈，黄金，四爪，圆形，粉碧玺，6毫米，名字：杏雨',
+ '手镯，开口镯，黄金，珍珠，5毫米，名字：如初',
+ '项链，珍珠链，黄金，水滴，蓝宝石，12毫米，名字：长项链',
+ '项链，细链，黄金，珍珠，8毫米，名字：晨露'
+];
+function snapshot(o){const res=[];o.updateWorldMatrix(true,true);o.traverse(n=>res.push([n.matrixWorld.elements.slice(),n.isInstancedMesh?Array.from(n.instanceMatrix.array):null]));return res}
+function close(a,b,e=1e-6){assert.equal(a.length,b.length);for(let i=0;i<a.length;i++){if(a[i]===null||b[i]===null){assert.equal(a[i],b[i]);continue}if(Array.isArray(a[i]))close(a[i],b[i],e);else assert.ok(Math.abs(a[i]-b[i])<=e,`index ${i} differs: ${a[i]} / ${b[i]}`)}}
+function project(w){return studioProjectedBounds(w,camera)}
+const center=([x0,y0,x1,y1])=>[(x0+x1)/2,(y0+y1)/2];
+function transform(w,d,angle=[0,0,0],margin=.9){w.position.set(0,0,-9);w.quaternion.setFromEuler(new qi.Euler(...angle)).multiply(new qi.Quaternion().setFromEuler(new qi.Euler(...d.turn)));w.scale.setScalar(9*Math.tan(10*Math.PI/180)*margin/Math.max(...d.fit))}
+for(const [index,recipe] of recipes.entries()){
+ const parsed=mt(recipe);assert.ok(parsed.ok,recipe);const d=cE(ctx,parsed.ok,'fixture'+index),w=new qi.Group();w.add(d.o);d.o.position.y=-d.cy;const entry={d,o:d.o,w};
+ if(d.type==='earrings')trackStudioEarMount(d.o);d.o.userData.morph?.(1);
+ for(const [angle,margin] of [[[0,0,0],.9],[[0,.8,0],.78]]){
+  transform(w,d,angle,margin);const original=project(w),target=['earrings','chain'].includes(d.type);
+  frameStudioJewelry(entry,camera);const fixed=project(w),error=Math.max(...center(fixed).map(Math.abs));
+  if(target){assert.ok(error<.015,`${d.name}: center ${error}`);assert.ok(Math.max(...fixed.map(Math.abs))<=.975,`${d.name}: framing clips ${fixed}`)}
+  else close(fixed,original);
+  if(d.type==='earrings'&&d.o.userData.mountBox){
+   const normal=fixed;for(const mount of [1,.37]){
+    transform(w,d,angle,margin);d.o.userData.mountBox(mount);const before=snapshot(d.o);
+    // Save w's transforms exactly as the production studio call does.
+    const pos=w.position.clone(),q=w.quaternion.clone(),scale=w.scale.clone();
+    studioPhotoPose(entry,()=>{frameStudioJewelry(entry,camera);close(project(w),normal,.004)});
+    w.position.copy(pos);w.quaternion.copy(q);w.scale.copy(scale);close(snapshot(d.o),before,1e-5);
+    assert.throws(()=>studioPhotoPose(entry,()=>{throw Error('render failure')}),/render failure/);close(snapshot(d.o),before,1e-5);
+    d.o.userData.mountBox(0);
+   }
+  }
+ }
+ console.log('PASS real geometry',d.type,d.name);
+}
+assert.match(html,/studioPhotoPose\(_,\(\)=>\{frameStudioJewelry\(_,Yr\)/);
+assert.match(html,/studioPhotoPose\(p,\(\)=>v88WithStudioMaterials/);
+assert.match(html,/p\.o\.position\.y=-p\.d\.cy,frameStudioJewelry\(p,Yr\)/);
+console.log('Studio photo framing regression passed: centered ears/chains, preserved pendant crops and other categories, mounted/partial/unmounted equivalence and exact restoration after failure.');
