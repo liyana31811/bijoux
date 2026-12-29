@@ -42,3 +42,22 @@ assert.equal(polishedRing.ok.type,"ring");assert.equal(polishedRing.ok.gem,ring.
 const castRing=Iy(ring,ringChoice,["戒指"],ro);
 assert.ok(castRing.ok);assert.notEqual(castRing.ok.type,"ring");assert.equal(castRing.ok.gem,ring.gem);assert.equal(castRing.ok.grain,ring.grain);assert.ok(cE(ctx,castRing.ok,"ring-cast").o);
 console.log("PASS common craft anchor, polished and remounted purple jade filigree ring");
+
+const otherBeads=[6,7,8,9,10].map(mm=>mt("手镯，珠串，黄金，紫罗兰，"+mm+"毫米，名字：旧测试").ok);
+let wholeCount=0;
+for(const [gem,record] of Object.entries(Ot).filter(([g,v])=>v.whole||v.jade)){
+ const src=mt("手镯，玉镯，"+gem+"，名字：新测试").ok;
+ if(!src||src.base!=="玉镯"||src.gem!==gem)continue;
+ wholeCount++;
+ const p=grain(src,"fixture-"+gem);
+ const stale=choiceAnchor({anchor:xn(p)},p,{styleOriginMm:4.5});
+ assert.equal(stale.mm,undefined,"whole bangle must discard unrelated size: "+gem);
+ const old=otherBeads.filter(x=>x.gem!==gem);
+ const prior=[...old,p],had=new Set(prior.map(Bn));
+ const result=Dy(p,{type:"手镯",hue:"红",mood:"东方",focus:"价值连城"},{prior,had,anchor:{...p,mm:4.5},rnd:()=>.1});
+ assert.ok(result.ok,"whole bangle blocked by unrelated history: "+gem);
+ assert.equal(result.ok.base,"珠串");assert.equal(result.ok.gem,p.gem);assert.equal(result.ok.grain,p.grain);
+}
+assert.ok(wholeCount>=300);
+assert.ok(html.includes("styleOriginMm:p.mm==null?undefined:"),"new whole bangle must not inherit old diameter");
+console.log("PASS all "+wholeCount+" whole/opaque materials, stale size and unrelated bead history");
