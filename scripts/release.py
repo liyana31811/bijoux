@@ -49,6 +49,7 @@ def check():
             assert archive.read(name) == (ROOT / name).read_bytes(), f"ZIP differs from repository: {name}"
     subprocess.run(["node", str(ROOT / "tests" / "smoke-gifts.mjs")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-mirror.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
+    subprocess.run(["node", str(ROOT / "tests" / "test-auction-menu.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     print("Release verified: SHA-256, ZIP contents, gift codes, mirror storage")
 
 
