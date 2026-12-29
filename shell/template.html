@@ -24,7 +24,9 @@ __LOADER_MARKUP__
     if(response.url){const actual=new URL(response.url);if(actual.origin!==url.origin||actual.pathname!==url.pathname)throw new Error("游戏地址异常")}
     const html=await response.text();
     if(!/<script\b[^>]*\bid=["']aru-miniapp["']/i.test(html))throw new Error("拉到的不是游戏页面");
-    // Replace the document with the same centered Loading label; never overlay a second loader.
+    // Carry the original pulse into the game; the replacement never overlays a second loader.
+    const pulse=document.getElementById("bijoux-loading")?.querySelector("b")?.getAnimations?.()[0];
+    if(pulse&&Number.isFinite(pulse.currentTime))window.__bijouxLoadingPulse={phase:pulse.currentTime%2400,at:Date.now()};
     document.open();document.write(html);document.close();
   }catch(error){
     document.getElementById("bijoux-loading")?.remove();

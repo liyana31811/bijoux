@@ -14,7 +14,7 @@ const label='<div id="bijoux-loading" role="status"><b>Loading...</b></div>';
 assert.ok(shell.includes(label));assert.ok(game.includes(label));assert.equal(shell.match(/<style id="bijoux-loading-style">([\s\S]*?)<\/style>/)[1],nativeStyle);
 assert.match(nativeStyle,/html:not\(\[data-first-frame\]\)\{background:var\(--bijoux-loading-bg\)\}/);assert.match(nativeStyle,/#bijoux-loading\{[^}]*background:var\(--bijoux-loading-bg\)/);
 assert.match(nativeStyle,/font:400 34px\/1.6 "Pinyon Script"/);
-assert.doesNotMatch(nativeStyle,/shellB|animation:/);assert.match(nativeStyle,/src:url\(data:font\/woff2;base64,/);assert.match(nativeStyle,/SIL OPEN FONT LICENSE/);
+assert.match(nativeStyle,/animation:shellB 2.4s ease-in-out infinite/);assert.match(nativeStyle,/opacity:\.65/);assert.match(nativeStyle,/transform:translateY\(-5dvh\)/);assert.match(game,/--loading-pulse-delay/);assert.match(shell,/__bijouxLoadingPulse=/);assert.match(nativeStyle,/src:url\(data:font\/woff2;base64,/);assert.match(nativeStyle,/SIL OPEN FONT LICENSE/);
 assert.doesNotMatch(shell,/id="shellLoad"|__GAME_SIZE__|外壳卡小样|100%<\/p>/);
 const script=[...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 const fixture='<html><head><script id="aru-miniapp" type="application/json">{}</script></head><body><div id="bijoux-loading"></div></body></html>';

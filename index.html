@@ -104,8 +104,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 :root{--bijoux-loading-bg:#3b2f2e}
 html:not([data-first-frame]){background:var(--bijoux-loading-bg)}
 #bijoux-loading{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:var(--bijoux-loading-bg);color:#e3c088;transition:opacity .45s}
-#bijoux-loading b{font:400 34px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive}
-@media(prefers-reduced-motion:reduce){#bijoux-loading{transition:none}}
+#bijoux-loading b{font:400 34px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive;transform:translateY(-5vh);transform:translateY(-5dvh);animation:shellB 2.4s ease-in-out infinite;animation-delay:var(--loading-pulse-delay,0ms)}
+@keyframes shellB{0%,100%{opacity:.65}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#bijoux-loading{transition:none}#bijoux-loading b{animation:none}}
 </style>
 <style>html[data-first-frame] #bijoux-loading{opacity:0;pointer-events:none}</style>
 <title>珠光宝气</title>
@@ -448,6 +449,11 @@ summary+.mrow{border-top:0}
 (function(){
  const layer=document.getElementById("bijoux-loading"),root=document.documentElement;
  delete window.__bijouxShellLoaded;
+ const pulse=window.__bijouxLoadingPulse;delete window.__bijouxLoadingPulse;
+ if(pulse&&Number.isFinite(pulse.phase)&&Number.isFinite(pulse.at)){
+  const phase=(pulse.phase+Math.max(0,Date.now()-pulse.at))%2400;
+  layer.querySelector("b").style.setProperty("--loading-pulse-delay",(-phase)+"ms");
+ }
  const timer=setInterval(()=>{
   const err=document.getElementById("err");
   if(root.dataset.firstFrame||(err&&err.style.display==="block")){
