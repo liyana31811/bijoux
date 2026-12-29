@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html:root,html:root body{overscroll-behavior:none;touch-action:pan-x pan-y}#gl{overscroll-behavior:none;touch-action:none}</style>
 <link rel="icon" href="data:,">
+<link id="bijoux-loading-font" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;text=Loading.0123456789%25&amp;display=block">
+<style id="bijoux-loading-style">
+html:not([data-first-frame]){background:#1b1718}
+#bijoux-loading{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:#1b1718;color:#e3c088;transition:opacity .45s}
+#bijoux-loading .loadLine{display:flex;align-items:baseline;justify-content:center;gap:8px}
+#bijoux-loading b{font:400 34px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive;animation:shellB 2.4s ease-in-out infinite}
+#bijoux-loading p{margin:0;font:22px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive;opacity:.85}
+@keyframes shellB{0%,100%{opacity:.45}50%{opacity:1}}
+#bijoux-loading p.e{font:14px/1.8 -apple-system,sans-serif}
+@media(prefers-reduced-motion:reduce){#bijoux-loading{transition:none}#bijoux-loading b{animation:none}}
+</style>
+<style>html[data-first-frame] #bijoux-loading{opacity:0;pointer-events:none}</style>
 <title>珠光宝气</title>
 <meta name="claude:search" content="珠光宝气，一只黑色法式卷草花纹的丝绒首饰盒，打开时盒盖慢慢掀起，点右边的金色发条，音乐盒就放一段《天鹅湖》，换内里颜色就换一首曲子，盒盖里有黑色雕花镜子，丝绒内里能换酒红、墨绿、藏蓝、鸢尾紫、雾粉、月光灰、香槟金，手指能左右转动盒子。写一行中文配方就能打出一件首饰，再拿到眼前用手指转着看，两指缩放。有项链、戒指、耳坠、手镯、软手链，可以换底座、金属、镶法、宝石和切工，玉镯能配种水、底色和飘花；珠宝图鉴按种类收着所有首饰，先出样品看过再决定重做还是送出，爱的印记按日期记着送出的礼物和信笺；每件首饰有名字、估价和能翻面、能存图的卡片。Interactive 3D jewelry box and jewellery maker.">
 <!-- Gem colours, colour grades, refraction, dispersion, specific gravity, hardness, the carat method and the one-line recipe idea: Gemstone-Workshop, Copyright (c) 2026 Eridanus-Multiverse, MIT License, https://github.com/Eridanus-Multiverse/Gemstone-Workshop -->
@@ -19,7 +31,7 @@ html,body{background:transparent}
 html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--lining-bg,transparent);opacity:0;transition:opacity .34s ease}
 html[data-v]::before{opacity:1}
 @media(prefers-reduced-motion:reduce){html::before{transition:none}}
-html:not([data-first-frame]) body>:not(#err){visibility:hidden!important;pointer-events:none!important}
+html:not([data-first-frame]) body>:not(#err):not(#bijoux-loading){visibility:hidden!important;pointer-events:none!important}
 html:not([data-first-frame]) :is(#top,#foot){opacity:0}
 html[data-v=violet]{--lining-bg:linear-gradient(#524277 0%,#55447b 12%,#786491 25%,#aa96b2 40%,#a795ad 55%,#a594ac 75%,#a38fab 100%)}html[data-v=wine]{--lining-bg:linear-gradient(#543c3b 0%,#573f3e 12%,#7b5d57 25%,#ae8f83 40%,#ab8f83 55%,#aa8d81 75%,#a7887c 100%)}html[data-v=green]{--lining-bg:linear-gradient(#374e45 0%,#395147 12%,#5e7164 25%,#95a091 40%,#a1ab9b 55%,#a0a99a 75%,#8f9a8a 100%)}html[data-v=navy]{--lining-bg:linear-gradient(#425075 0%,#455379 12%,#656e8c 25%,#9899a9 40%,#a0a2ae 55%,#9799a6 75%,#8a8d9d 100%)}html[data-v=rose]{--lining-bg:linear-gradient(#83676a 0%,#876b6e 12%,#a28381 25%,#c6aaa2 40%,#caafa6 55%,#c4a89f 75%,#bb9d95 100%)}html[data-v=champ]{--lining-bg:linear-gradient(#706152 0%,#746555 12%,#907e6e 25%,#b1a090 40%,#c7b8a9 55%,#bead9e 75%,#af9d8c 100%)}html[data-v=moon]{--lining-bg:linear-gradient(#5f697e 0%,#626d82 12%,#858a98 25%,#b6b5b9 40%,#bfbdc0 55%,#bdbcbf 75%,#b0afb3 100%)}
 /* nothing of the browser's own look is left on any control: whatever a rule below forgets stays plain, never a grey box */
@@ -340,6 +352,23 @@ summary+.mrow{border-top:0}
 </style>
 </head>
 <body class="opening">
+<div id="bijoux-loading" role="status"><div class="loadLine"><b>Loading...</b><p></p></div></div>
+<script>
+(function(){
+ const layer=document.getElementById("bijoux-loading"),root=document.documentElement,number=layer.querySelector("p");
+ const streamDone=()=>{number.textContent="100%"};
+ if(window.__bijouxShellLoaded){delete window.__bijouxShellLoaded;streamDone()}
+ else if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",streamDone,{once:true});
+ else streamDone();
+ const timer=setInterval(()=>{
+  const err=document.getElementById("err");
+  if(root.dataset.firstFrame||(err&&err.style.display==="block")){
+   clearInterval(timer);layer.style.pointerEvents="none";layer.style.opacity="0";
+   setTimeout(()=>layer.remove(),500);
+  }
+ },120);
+})();
+</script>
 <canvas id="gl" aria-label="丝绒首饰盒"></canvas>
 <div id="glints" aria-hidden="true"></div>
 <button id="key" aria-label="上发条，播放音乐"></button>

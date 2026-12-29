@@ -19,9 +19,12 @@ def output():
     assert len({a["id"] for a in spec["actions"]}) == len(spec["actions"]) > 0
     palette = re.findall(r'html\[data-v=(?:wine|green|navy|violet|rose|moon|champ)\]\{--lining-bg:[^}]+\}',html)
     assert len(palette)==7, "Missing canonical lining palette"
+    loading = re.search(r'<style id="bijoux-loading-style">(.*?)</style>',html,re.S)
+    assert loading, "Missing canonical native loader style"
     template = (ROOT / "shell/template.html").read_text(encoding="utf-8")
     for key, value in {
         "__TOOL_JSON__": tools.group(1),
+        "__LOADER_CSS__": loading.group(1).replace("#bijoux-loading","#shellLoad"),
         "__PALETTE__": "".join(palette),
         "__GAME_SIZE__": str(len(game)),
     }.items():

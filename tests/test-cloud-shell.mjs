@@ -5,9 +5,15 @@ const shell=fs.readFileSync('shell/index.html','utf8');
 const game=fs.readFileSync('index.html','utf8');
 const declaration=h=>JSON.parse(h.match(/<script id="aru-miniapp" type="application\/json">([\s\S]*?)<\/script>/)[1]);
 assert.deepEqual(declaration(shell),declaration(game));
+const nativeStyle=game.match(/<style id="bijoux-loading-style">([\s\S]*?)<\/style>/)[1];
+assert.equal(shell.match(/<style id="shellCss">([\s\S]*?)<\/style>/)[1],nativeStyle.replaceAll("#bijoux-loading","#shellLoad"));
+assert.match(nativeStyle,/html:not\(\[data-first-frame\]\)\{background:#1b1718\}/);
+assert.match(game,/<div id="bijoux-loading" role="status"><div class="loadLine"><b>Loading\.\.\.<\/b><p><\/p><\/div>/);
+const fullManifest=JSON.parse(fs.readFileSync('manifest.json','utf8')),cloudManifest=JSON.parse(fs.readFileSync('shell/manifest.json','utf8'));
+for(const key of ['iconSymbol','iconMaterial','iconScale','iconShowsNote','iconShowsTitle','style'])assert.equal(cloudManifest[key],fullManifest[key]);
 assert.equal(Number(shell.match(/const size=(\d+)/)[1]),Buffer.byteLength(game));
 assert.ok(!shell.includes('外壳卡小样'));
-assert.match(shell,/display=block/);assert.match(shell,/background:#1b1718;color:#e3c088/);assert.match(shell,/font:22px\/1.6 "Pinyon Script"/);
+assert.match(shell,/display=block/);assert.match(shell,/background:#1b1718;color:#e3c088/);assert.match(shell,/font:22px\/1.6 "Pinyon Script"/);assert.match(shell,/font:400 34px\/1.6 "Pinyon Script"/);assert.match(shell,/<div class="loadLine"><b>Loading\.\.\.<\/b><p>0%<\/p><\/div>/);assert.match(shell,/\.loadLine\{display:flex;align-items:baseline/);
 const script=[...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 const fixture='<html><head><script id="aru-miniapp" type="application/json">{}</script></head><body></body></html>';
 async function run({html=fixture,lining,stale='navy',host=true,stream=true,failed=false,redirect=false}={}){
@@ -17,13 +23,13 @@ async function run({html=fixture,lining,stale='navy',host=true,stream=true,faile
   const room={whenReady:async()=>({state:{xiaoYinLouV1:lining?{lining}:null}}),getState:()=>({xiaoYinLouV1:lining?{lining}:null})};
   const ctx={document:doc,window:host?{PolarisRoom:room}:{},localStorage:{getItem:()=>JSON.stringify({lining:stale})},fetch:async(url,opts)=>{request={url,opts};return {ok:!failed,status:503,url:redirect?'https://example.org/index.html':url,body:stream?{getReader:()=>({read:async()=>chunks.length?{done:false,value:chunks.shift()}:{done:true}})}:null,text:async()=>html}},URL,TextDecoder,Date,setTimeout:()=>0};
   await vm.runInNewContext(script,ctx);
-  return {page,p,root,request};
+  return {page,p,root,request,window:ctx.window};
 }
 let r=await run({lining:'rose'});
 assert.equal(r.root.dataset.v,'rose');assert.equal(r.p.textContent,'100%');assert.match(r.page,/<style>#shellLoad/);assert.match(r.page,/function|\(\)=>/);assert.equal(r.request.opts.cache,'no-store');assert.match(r.page,/\)\("rose"\)<\/script>/, "known liner must survive document replacement");
 r=await run();assert.equal(r.root.dataset.v,undefined,'host without collection must not use stale browser state');assert.match(r.page,/\)\(null\)<\/script>/);
 r=await run({host:false,stale:'pink',stream:false});assert.equal(r.root.dataset.v,'rose');assert.match(r.page,/<style>#shellLoad/);
-r=await run({html:fixture.replace('<body>','<body><div id="bijoux-loading"></div>')});assert.ok(!r.page.includes('shellLoad'),'native loading layer must prevent duplicate');
+r=await run({html:fixture.replace('<body>','<body><div id="bijoux-loading"></div>')});assert.ok(!r.page.includes('shellLoad'),'native loading layer must prevent duplicate');assert.equal(r.window.__bijouxShellLoaded,true);
 r=await run({failed:true});assert.equal(r.page,null);assert.match(r.p.textContent,/HTTP 503/);
 r=await run({redirect:true});assert.equal(r.page,null);assert.match(r.p.textContent,/游戏地址异常/);
 r=await run({html:'not the game'});assert.equal(r.page,null);assert.match(r.p.textContent,/不是游戏页面/);

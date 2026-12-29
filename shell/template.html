@@ -5,17 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>珠光宝气 · 云端版</title>
 <link id="shellFont" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;text=Loading.0123456789%25&amp;display=block">
-<style id="shellCss">
-#shellLoad{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:#1b1718;color:#e3c088;transition:opacity .45s}
-#shellLoad p{margin:0;font:22px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive}
-#shellLoad p.e{font:14px/1.8 -apple-system,sans-serif}
-@media(prefers-reduced-motion:reduce){#shellLoad{transition:none}}
-</style>
+<style id="shellCss">__LOADER_CSS__</style>
 <style>html,body{margin:0;height:100%;background:transparent}html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--lining-bg,transparent);opacity:0;transition:opacity .34s}html[data-v]::before{opacity:1}__PALETTE__</style>
 <script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
 </head>
 <body>
-<div id="shellLoad" role="status"><p>0%</p></div>
+<div id="shellLoad" role="status"><div class="loadLine"><b>Loading...</b><p>0%</p></div></div>
 <script>
 (async()=>{
   // Fork users: replace this one URL with the HTTPS entry point of your own trusted repository.
@@ -23,12 +18,12 @@
   const size=__GAME_SIZE__;
   const show=(message,bad=false)=>{
     const p=document.querySelector("#shellLoad p");
-    if(p){p.textContent=message;if(bad)p.className="e"}
+    if(p){p.textContent=message;if(bad){p.className="e";if(p.previousElementSibling)p.previousElementSibling.hidden=true}}
   };
   const boot=(savedLining)=>{
     const root=document.documentElement, overlay=document.createElement("div");
     if(/^(wine|green|navy|violet|rose|moon|champ)$/.test(savedLining))root.dataset.v=savedLining;
-    overlay.id="shellLoad";overlay.setAttribute("role","status");overlay.innerHTML="<p>100%</p>";
+    overlay.id="shellLoad";overlay.setAttribute("role","status");overlay.innerHTML='<div class="loadLine"><b>Loading...</b><p>100%</p></div>';
     root.appendChild(overlay);
     const start=Date.now();
     const timer=setInterval(()=>{
@@ -37,8 +32,8 @@
         clearInterval(timer);overlay.style.pointerEvents="none";overlay.style.opacity="0";
         setTimeout(()=>overlay.remove(),500);
       }else if(Date.now()-start>60000){
-        clearInterval(timer);overlay.lastChild.className="e";
-        overlay.lastChild.textContent="等得有点久了，请关掉卡片重新打开";
+        clearInterval(timer);overlay.querySelector("b").hidden=true;const message=overlay.querySelector("p");message.className="e";
+        message.textContent="等得有点久了，请关掉卡片重新打开";
       }
     },120);
   };
@@ -72,7 +67,7 @@
       const inject=font+"<style>"+css+"</style><script>("+boot.toString()+")("+JSON.stringify(savedLining)+")<\/script>";
       if(!/<head(?:\s[^>]*)?>/i.test(html))throw new Error("游戏页面结构异常");
       html=html.replace(/<head(?:\s[^>]*)?>/i,head=>head+inject);
-    }
+    }else window.__bijouxShellLoaded=true;
     show("100%");
     document.open();document.write(html);document.close();
   }catch(error){show("首饰盒没打开，请检查网络后重新打开卡片（"+(error?.message||error)+"）",true)}
