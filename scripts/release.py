@@ -54,6 +54,7 @@ def check():
     subprocess.run(["node", str(ROOT / "tests" / "test-clear-placement.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-jade-transform.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-wish-repair.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
+    subprocess.run(["node", str(ROOT / "tests" / "test-startup-lining.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     print("Release verified: SHA-256, ZIP contents, gift codes, mirror storage")
 
 
