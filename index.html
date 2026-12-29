@@ -7,8 +7,9 @@
 <link rel="icon" href="data:,">
 <link id="bijoux-loading-font" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;text=Loading.0123456789%25&amp;display=block">
 <style id="bijoux-loading-style">
-html:not([data-first-frame]){background:#1b1718}
-#bijoux-loading{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:#1b1718;color:#e3c088;transition:opacity .45s}
+:root{--bijoux-loading-bg:linear-gradient(#463735 0%,#66514b 45%,#92796c 100%)}
+html:not([data-first-frame]){background:var(--bijoux-loading-bg)}
+#bijoux-loading{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:var(--bijoux-loading-bg);color:#e3c088;transition:opacity .45s}
 #bijoux-loading .loadLine{display:flex;align-items:baseline;justify-content:center;gap:8px}
 #bijoux-loading b{font:400 34px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive;animation:shellB 2.4s ease-in-out infinite}
 #bijoux-loading p{margin:0;font:22px/1.6 "Pinyon Script","Snell Roundhand","SnellRoundhand","Savoye LET","Apple Chancery",cursive;opacity:.85}
