@@ -6613,12 +6613,18 @@ function sevenCard(e){
 // Bounded generalized forms of the approved flower-crown and graduated-shoulder models.
 // No recipe/parser/price/gift changes here. The caller must dispatch validated recipes.
 const crownGradMainCuts=["椭圆","圆形","蛋面"];
-const crownGradMainGems=["钻石","红宝石","蓝宝石","祖母绿","海蓝宝","紫水晶","黄水晶","粉碧玺","橄榄石","帝王绿","冰种飘花","紫罗兰","羊脂白","素玉","月光石"];
-const crownGradSideGems=["钻石","红宝石","蓝宝石","祖母绿","海蓝宝","紫水晶","黄水晶","粉碧玺","橄榄石"];
+// Consult the live gemstone catalog rather than freezing a short prototype whitelist.
+const crownGradFacet=g=>!!Ot[g]&&!Ot[g].jade&&!Ot[g].pearl&&!Ot[g].moon&&!isM(g)&&g!=="月光石"&&g!=="自调色";
+const crownGradMain=g=>crownGradFacet(g)||!!(Ot[g]&&(Ot[g].jade||g==="月光石"));
 function crownGradCheck(e,lo,hi){
-  if(!e||e.type!=="ring"||!crownGradMainCuts.includes(e.cut)||!crownGradMainGems.includes(e.gem)||!Number.isFinite(e.mm)||e.mm<lo||e.mm>hi||!["黄金","玫瑰金","白金"].includes(e.metal)||!["四爪","六爪"].includes(e.set))throw Error("Unsupported crown/shoulder recipe (validate before dispatch)");
-  if(!crownGradSideGems.includes(e.side||"钻石"))throw Error("Crown/shoulder accent must be a faceted gemstone");
-  if(e.cut==="蛋面"&&!(Ot[e.gem]||{}).jade&&e.gem!=="月光石")throw Error("Cabochon enabled only for native jade and moonstone");
+  const base=e?.base||"花冠围镶／递减钻肩";
+  if(!e||e.type!=="ring")throw Error(base+"只支持戒指。");
+  if(!crownGradMainCuts.includes(e.cut))throw Error(base+"主石可用圆形、椭圆或蛋面切工。");
+  if(!crownGradMain(e.gem))throw Error(base+"不支持主石「"+e.gem+"」，可换适合该材质的款式。");
+  if(!Number.isFinite(e.mm)||e.mm<lo||e.mm>hi)throw Error(base+"主石尺寸须为 "+lo+"–"+hi+" 毫米。");
+  if(!["黄金","玫瑰金","白金"].includes(e.metal)||!["四爪","六爪"].includes(e.set))throw Error(base+"须用黄金、玫瑰金或白金，以及四爪或六爪。");
+  if(!crownGradFacet(e.side||"钻石"))throw Error(base+"配石「"+e.side+"」须为切面宝石。");
+  if(e.cut==="蛋面"&&!(Ot[e.gem]||{}).jade&&e.gem!=="月光石")throw Error(base+"蛋面适用于玉石和月光石；其他宝石请选择圆形或椭圆。");
 }
 const crownPlanMemo=new Map();function flowerCrownPlan(e){crownGradCheck(e,6,10);const k=[e.cut,e.mm,e.side||"钻石"].join("|");if(crownPlanMemo.has(k))return crownPlanMemo.get(k);const p=flowerCrownPlanRaw(e);if(crownPlanMemo.size>=160)crownPlanMemo.delete(crownPlanMemo.keys().next().value);crownPlanMemo.set(k,p);return p}function flowerCrownPlanRaw(e){
   crownGradCheck(e,6,10);
@@ -9211,7 +9217,7 @@ function approvedNativeVariants(p,{family="",base="",cut,mm,lock=false,metalFixe
   if(b==="花冠围镶"||b==="递减钻肩"){
    q.cut=cut||(lock?p.cut:["椭圆","圆形","蛋面"].includes(p.cut)?p.cut:(Ot[p.gem]||{}).jade?"蛋面":"椭圆");
    q.set=p.set==="六爪"?"六爪":"四爪";
-   q.side=crownGradSideGems.includes(p.side)?p.side:"钻石";
+   q.side=crownGradFacet(p.side)?p.side:"钻石";
   }else if(b==="双排宽戒"){
    q.cut=cut||"圆形";q.set="四爪";q.depth=.5;delete q.engrave;
    q.side=doubleRowGemOK(p.side)?p.side:"钻石";
@@ -9378,7 +9384,7 @@ function coarseStyleRecipe(text,rnd=Math.random){
  if(!type)return null;
  // A base, stone and metal are already a concrete design. Preserve its exact parser defaults.
  if(!family&&base&&gem&&tone)return null;
- const narrow=!!nativeApprovedTypes[base];if(narrow){const meta=approvedStyleMeta[base];if(mm!==undefined&&(mm<meta.min||mm>meta.max))return {err:base+"尺寸须为 "+meta.min+"–"+meta.max+" 毫米。"};if(gem&&["花冠围镶","递减钻肩"].includes(base)&&!crownGradMainGems.includes(gem))return {err:base+"不支持该主石。"}}const result=GS({family,type,tone,gem,base,cut,mm,narrow},{rnd});if(result.err)return family?{err:"这个造型与已选条件暂无合适款式，请调整条件或写具体配方。"}:null;
+ const narrow=!!nativeApprovedTypes[base];if(narrow){const meta=approvedStyleMeta[base];if(mm!==undefined&&(mm<meta.min||mm>meta.max))return {err:base+"尺寸须为 "+meta.min+"–"+meta.max+" 毫米。"};if(gem&&["花冠围镶","递减钻肩"].includes(base)&&!crownGradMain(gem))return {err:base+"不支持该主石。"}}const result=GS({family,type,tone,gem,base,cut,mm,narrow},{rnd});if(result.err)return family?{err:"这个造型与已选条件暂无合适款式，请调整条件或写具体配方。"}:null;
  if(name||memo){const check=Sr(xn({...result.ok,...name?{name}:{},...memo?{note:memo[1].trim()}:{}}));if(!check.ok||name&&check.ok.name!==name||memo&&check.ok.note!==memo[1].trim())return null;result.ok=check.ok}
  return{ok:result.ok,tips:[],choices:{family,type,tone,base,cut}}
 }
@@ -10694,19 +10700,68 @@ function wishInstructions(bound){
  if(bound)return "[BIJOUX_WISH]\n"+rules+"\n只返回一个严格 JSON 对象：{\"recipe\":\"一行新配方\",\"from\":\"实际赠予人\",\"sign\":\"英文签名或空\"}，或者一串有效的新礼物码。不要附说明、不要调用 jewel_sample、jewel_send 或其它工具。"+recipeRules;
  return rules+"\n请运行以下 Python 标准库代码，将 gift 中的示例替换成你实际设计的配方与赠予人信息，然后只发程序打印的完整礼物码。不要把配方当作最终回复。收到的人会在爱的印记启封。\n\nimport json, zlib\ngift = json.loads("+JSON.stringify(example)+")\nprint(\"Bijoux0\" + zlib.compress(json.dumps(gift).encode()).hex() + \"Z\")"+recipeRules;
 }
-function wishItem(reply){
+function wishRead(reply){
  let raw,id,decoded;
  try{raw=JSON.parse(reply)}catch{
    decoded=qy(reply,$3);
-   if(!decoded.ok||decoded.ok.lot||decoded.ok.old||decoded.ok.of)return null;
+   if(!decoded.ok)return{err:decoded.err||"回复不是有效的礼物 JSON 或礼物码。"};
+   if(decoded.ok.lot||decoded.ok.old||decoded.ok.of)return{err:"许愿需要一件全新的首饰，不是福袋或改款。"};
    raw=decoded.ok;id="g"+raw.id;
  }
- if(!raw||Array.isArray(raw)||typeof raw.recipe!=="string"||raw.recipe.length>900||/[\r\n]/.test(raw.recipe)||(raw.from!=null&&typeof raw.from!=="string")||(raw.sign!=null&&typeof raw.sign!=="string")||raw.old||raw.of||raw.lot)return null;
- const checked=Sr(raw.recipe);if(!checked.ok)return null;
+ if(!raw||Array.isArray(raw)||typeof raw.recipe!=="string"||raw.recipe.length>900||/[\r\n]/.test(raw.recipe)||(raw.from!=null&&typeof raw.from!=="string")||(raw.sign!=null&&typeof raw.sign!=="string")||raw.old||raw.of||raw.lot)return{err:"礼物格式不正确，请提供一件全新首饰的一行配方及赠予人、签名。"};
+ const checked=Sr(raw.recipe);
+ return{raw,id,checked,...!checked.ok?{err:checked.err||"配方不能生成首饰。"}:{}};
+}
+function wishItem(parsed){
+ const {raw,id,checked}=parsed;
+ if(!raw||!checked?.ok)return null;
  const from=String(raw.from||"").replace(/[\u0000-\u001f\u007f]/g," ").trim().slice(0,12);
  const sign=zu(raw.sign||"");
  if(checked.ok.by&&!checked.ok.hone&&from&&wr(checked.ok.by,from))delete checked.ok.by;
  return {id:id||"g"+Date.now().toString(36)+Math.random().toString(36).slice(2,12),r:xn(checked.ok),at:Date.now(),in:false,u:1,wishBound:1,...from?{f:from}:{},...sign&&checked.ok.note?{y:sign}:{}};
+}
+function wishAlternatives(raw){
+ if(!raw?.recipe)return [];
+ const p=eE(raw.recipe),type=p.type||Object.keys(as).find(k=>as[k].includes(p.base));
+ if(!type||!as[type])return [];
+ const gem=p.gem,metal=p.metal||"白金",name=p.name,note=p.note,originalMM=p.mm0??p.mm;
+ const fallbackBases={ring:["碎钻圈","素圈","双环圈","花丝圈"],necklace:["细链","金珠链","珍珠链"],earrings:["耳钉","耳钩","耳圈"],bracelet:["素镯","开口镯","玉镯","珠串"],chain:["细链","金珠链","扁链","玉珠"]};
+ const bases=[...new Set([p.base,...fallbackBases[type]].filter(x=>as[type].includes(x)))];
+ const pool=[],seen=new Set();
+ function add(base,g,{cut=p.cut,set=p.set,mm=originalMM,side=p.side}={}){
+  if(!base||!g)return;
+  const words=[In[type],base,metal,set,cut,g,Number.isFinite(mm)?mm+"毫米":undefined,side?"配"+side:undefined,type==="chain"?(p.lay||"主石"):undefined,p.engrave?"刻字："+p.engrave:undefined,p.water,p.bed?"底色："+p.bed:undefined,p.vein?"飘花："+p.vein:undefined,name?"名字："+name:undefined,note!==undefined?"留言："+note:undefined].filter(Boolean);
+  let r=Sr(words.join("，"));if(!r.ok)return;
+  if(r.ok.type!==type||r.ok.gem!==g||r.ok.base!==base||name&&r.ok.name!==name||note!==undefined&&r.ok.note!==note)return;
+  const canonical=xn(r.ok),back=Sr(canonical),key=Bn(r.ok);
+  if(!back.ok||Bn(back.ok)!==key||seen.has(key))return;
+  seen.add(key);pool.push({recipe:canonical,score:(g===gem?100:0)+(base===p.base?30:0)+(r.ok.cut===p.cut?8:0)+(r.ok.set===p.set?4:0)+(r.ok.side===p.side?4:0)-(Number.isFinite(originalMM)&&Number.isFinite(r.ok.mm)?Math.abs(r.ok.mm-originalMM):0)});
+ }
+ const isJade=g=>!!Ot[g]?.jade||g==="月光石";
+ const repaired=(base,g)=>{
+  const meta=approvedStyleMeta[base],bounds=meta?[meta.min,meta.max]:null;
+  const mm=bounds?Math.max(bounds[0],Math.min(bounds[1],Number.isFinite(originalMM)?originalMM:meta.default)):originalMM;
+  const crown=["花冠围镶","递减钻肩"].includes(base);
+  const cut=crown?((crownGradMainCuts.includes(p.cut)&&!(p.cut==="蛋面"&&!isJade(g)))?p.cut:isJade(g)?"蛋面":"椭圆"):p.cut;
+  add(base,g);
+  add(base,g,{cut,set:crown?"四爪":p.set,mm,side:crown&&!crownGradFacet(p.side)?"钻石":p.side});
+  add(base,g,{cut:isJade(g)?"蛋面":"圆形",set:"四爪",mm,side:"钻石"});
+  add(base,g,{cut:null,set:null,mm:null,side:null});
+ };
+ if(gem)for(const base of bases)repaired(base,gem);
+ // Only consider nearby material if the requested gemstone lacks enough valid shapes.
+ if(pool.length<3&&Ot[gem]){
+   const original=Ot[gem],similar=original.stk?.at?.like;
+   const rgb=v=>/^#[0-9a-f]{6}$/i.test(v||"")?[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)):null;
+   const c=rgb(original.color),dist=g=>{const v=rgb(Ot[g]?.color);return c&&v?c.reduce((a,x,i)=>a+(x-v[i])**2,0):1e9};
+   const nearby=Object.keys(Ot).filter(g=>g!==gem&&(original.jade?Ot[g]?.jade:crownGradFacet(g))).sort((a,b)=>dist(a)-dist(b)).slice(0,5);
+   for(const g of [...new Set([similar,...nearby].filter(x=>x&&x!==gem))])for(const base of bases.slice(0,3))repaired(base,g);
+ }
+ return pool.sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.recipe);
+}
+function wishSelection(reply,options){
+ let n;try{const v=JSON.parse(reply);n=typeof v==="number"?v:v?.choice}catch{}
+ return Number.isInteger(n)&&n>=1&&n<=options.length?n-1:0;
 }
 async function wishRequest(){
  if(wishBusy||wishUncertain||!R.ask||!R.aru)return;
@@ -10719,8 +10774,18 @@ async function wishRequest(){
    await R.peek();
    let existing=V.find(row=>row.u&&!row.in&&!known.includes(row.id));
    if(existing){wishUncertain=true;tt("amsg","发现新的待启封礼物，但无法确认来自本次许愿。请到爱的印记查看；确认后可重新打开首饰盒再许愿。");return}
-   const item=wishItem(reply);
-   if(!item){tt("amsg","未收到有效的新礼物。没有生成首饰，可以重新许愿。");return}
+   let parsed=wishRead(reply);
+   if(parsed.err){
+     const options=wishAlternatives(parsed.raw);
+     tt("amsg","正在调整礼物细节…");
+     const retry=await R.ask(options.length?("[BIJOUX_WISH_REPAIR] 你的礼物配方未通过校验："+parsed.err+"。以下为工坊已经校验通过的近似方案，按原心愿和设计意图选择最合适的一件。只返回严格 JSON {\"choice\":1}（数字为所选编号），不要调用任何工具，不要另造配方。\n"+options.map((x,i)=>(i+1)+". "+x).join("\n")):("[BIJOUX_WISH_REPAIR] 上一份礼物未通过校验："+parsed.err+"。请修正后仅返回一份完整新礼物 JSON 或礼物码，不调用任何工具。\n"+wishInstructions(true)));
+     await R.peek();
+     existing=V.find(row=>row.u&&!row.in&&!known.includes(row.id));
+     if(existing){wishUncertain=true;tt("amsg","发现新的待启封礼物，请到爱的印记查看；确认后重新打开首饰盒再许愿。");return}
+     parsed=options.length?wishRead(JSON.stringify({...parsed.raw,recipe:options[wishSelection(retry,options)]})):wishRead(retry);
+   }
+   const item=wishItem(parsed);
+   if(!item){tt("amsg",parsed.err||"礼物未通过配方校验，请稍后再试。");return}
    const result=await R.wishCommit(item,known);
    if(result.status==="saved"&&V.some(row=>row.id===result.id&&row.u&&!row.in)){
      tt("amsg","");auctionPick?.paint();const arrived=V.find(row=>row.id===result.id&&row.u&&!row.in);wishArrive(arrived,here)
