@@ -6,9 +6,10 @@ from pathlib import Path
 import re
 import subprocess
 import zipfile
+import shell
 
 ROOT = Path(__file__).resolve().parent.parent
-RELEASE = ("index.html", "manifest.json", "gift.mjs", "bijoux-v1.0.zip")
+RELEASE = ("index.html", "manifest.json", "gift.mjs", "bijoux-v1.0.zip", shell.SHELL_ZIP, shell.SHELL_HTML, shell.SHELL_MANIFEST)
 CARD_FILES = ("manifest.json", "index.html")
 PIN = re.compile(r'const CARD_SHA256 = "[0-9a-f]{64}";')
 
@@ -35,6 +36,7 @@ def build():
             entry.external_attr = 0o100644 << 16
             entry.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(entry, (ROOT / name).read_bytes(), compresslevel=9)
+    shell.build()
     (ROOT / "SHA256SUMS").write_text(sums(), encoding="ascii")
 
 
@@ -55,6 +57,8 @@ def check():
     subprocess.run(["node", str(ROOT / "tests" / "test-jade-transform.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-wish-repair.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-startup-lining.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
+    shell.check()
+    subprocess.run(["node", str(ROOT / "tests" / "test-cloud-shell.mjs")], cwd=ROOT, check=True)
     print("Release verified: SHA-256, ZIP contents, gift codes, mirror storage")
 
 

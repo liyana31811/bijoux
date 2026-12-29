@@ -93,7 +93,16 @@ A little interactive 3D jewelry box for designing, examining, collecting, arrang
 
 ### Aru
 
-下载 [Bijoux 安装包（ZIP）](https://raw.githubusercontent.com/liyana31811/bijoux/main/bijoux-v1.0.zip)（[文件校验](SHA256SUMS)），任选一种方式安装：
+两种安装方式任选其一（[文件校验](SHA256SUMS)）：
+
+| 版本 | 下载 | 适合 |
+| --- | --- | --- |
+| **云端外壳版** | [云端版 ZIP](https://liyana31811.github.io/bijoux/bijoux-cloud.zip) | 每次打开自动加载仓库最新版，需联网，每次约下载 2 MB（解压后的页面约 4 MB）。 |
+| **完整导入版** | [完整版 ZIP](https://liyana31811.github.io/bijoux/bijoux-v1.0.zip) | 自己保管游戏代码，可自行修改；更新需手动。 |
+
+云端版会运行本仓库发布的新游戏代码，请只使用信任的仓库。游戏本体会自动更新，Aru 的协作者工具声明则随已安装的外壳保存；若工具有新增或修改，需要在原应用中更新外壳代码（或重新导入并迁移存档）。同一张云端卡的藏品及聊天连接保留在自己的 Aru 应用内。想二改并保留自动更新，可 fork 本仓库、启用自己的 GitHub Pages，把外壳代码里的 `gameURL` 改成自己的页面网址。
+
+在 Aru 中任选一种方式安装：
 
 - 在 Aru 的「应用导入」中导入 ZIP。
 - 或将 ZIP 作为附件发送给 Aru 中的协作者，请协作者帮忙安装。
@@ -132,7 +141,7 @@ Our gemstone reference library and foundational material draw on Gemstone Worksh
 
 `index.html` 是打包后的独立运行成品，包含渲染、游戏逻辑及内嵌素材；目前仓库未公开完整的未压缩开发工程。离线礼物工具及发布检查脚本可以直接阅读。
 
-修改后运行 `python3 scripts/release.py --build`，生成一致的安装包、同版礼物码工具校验和以及 `SHA256SUMS`；`python3 scripts/release.py --check` 检查发布文件及礼物码、镜中影存档回归测试。配置文件的 `version: 1` 是 Aru 应用包格式版本，不是本游戏的发行修订号。
+修改后运行 `python3 scripts/release.py --build`，生成一致的完整安装包、云端外壳包（同步全部工具声明及页面实际字节数）、同版礼物码工具校验和以及 `SHA256SUMS`；`python3 scripts/release.py --check` 检查发布文件及礼物码、镜中影存档回归测试。每次工具声明有变更，发布时同时更新外壳包并在更新说明中提醒已安装云端版的玩家更新原卡代码；仅修改游戏本体无需重装外壳。外壳源码模板为 `shell/template.html`，生成后的完整外壳代码为 [shell/index.html](shell/index.html)。若游戏网页自行提供加载层，请用 `id="bijoux-loading"`，外壳不会重复注入。配置文件的 `version: 1` 是 Aru 应用包格式版本，不是本游戏的发行修订号。
 
 ## 许可 · License
 

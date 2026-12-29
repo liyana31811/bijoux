@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>珠光宝气 · 云端版</title>
+<style id="shellCss">
+@font-face{font-family:BijouxLoading;src:url(data:font/woff2;base64,__FONT_DATA__) format("woff2");font-display:swap}
+#shellLoad{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:0 32px;box-sizing:border-box;text-align:center;background:transparent;color:#f6eadb;text-shadow:0 1px 5px #392c28;transition:opacity .45s}
+#shellLoad p{margin:0;font:28px/1.6 BijouxLoading,"Snell Roundhand","Apple Chancery",cursive}
+#shellLoad p.e{font:14px/1.8 -apple-system,sans-serif}
+@media(prefers-reduced-motion:reduce){#shellLoad{transition:none}}
+</style>
+<style>html,body{margin:0;height:100%;background:transparent}html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--lining-bg,transparent);opacity:0;transition:opacity .34s}html[data-v]::before{opacity:1}__PALETTE__</style>
+<script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
+</head>
+<body>
+<div id="shellLoad" role="status"><p>0%</p></div>
+<script>
+(async()=>{
+  // Fork users: replace this one URL with the HTTPS entry point of your own trusted repository.
+  const gameURL="https://liyana31811.github.io/bijoux/index.html";
+  const size=__GAME_SIZE__;
+  const show=(message,bad=false)=>{
+    const p=document.querySelector("#shellLoad p");
+    if(p){p.textContent=message;if(bad)p.className="e"}
+  };
+  const boot=()=>{
+    const root=document.documentElement, overlay=document.createElement("div");
+    overlay.id="shellLoad";overlay.setAttribute("role","status");overlay.innerHTML="<p>100%</p>";
+    root.appendChild(overlay);
+    const start=Date.now();
+    const timer=setInterval(()=>{
+      const error=document.getElementById("err");
+      if(root.dataset.firstFrame||(error&&error.style.display==="block")){
+        clearInterval(timer);overlay.style.pointerEvents="none";overlay.style.opacity="0";
+        setTimeout(()=>overlay.remove(),500);
+      }else if(Date.now()-start>60000){
+        clearInterval(timer);overlay.lastChild.className="e";
+        overlay.lastChild.textContent="等得有点久了，请关掉卡片重新打开";
+      }
+    },120);
+  };
+  try{
+    const room=window.PolarisRoom;
+    const unpack=x=>x&&x.state||x;
+    let lining=null;
+    if(room){
+      let state=null;
+      if(room.whenReady)try{state=unpack(await Promise.race([Promise.resolve().then(()=>room.whenReady()),new Promise(resolve=>setTimeout(()=>resolve(null),2300))]))}catch{}
+      if(!state?.xiaoYinLouV1&&room.getState)try{state=unpack(await Promise.race([Promise.resolve().then(()=>room.getState()),new Promise(resolve=>setTimeout(()=>resolve(null),1000))]))||state}catch{}
+      lining=state?.xiaoYinLouV1?.lining;
+    }else try{lining=JSON.parse(localStorage.getItem("xiaoYinLouV1"))?.lining}catch{}
+    if(lining==="pink")lining="rose";
+    if(/^(wine|green|navy|violet|rose|moon|champ)$/.test(lining))document.documentElement.dataset.v=lining;
+    const url=new URL(gameURL);url.searchParams.set("t",String(Date.now()));
+    const response=await fetch(url.href,{cache:"no-store"});
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    if(response.url){const actual=new URL(response.url);if(actual.origin!==url.origin||actual.pathname!==url.pathname)throw new Error("游戏地址异常")}
+    let html="";
+    if(response.body?.getReader){
+      const reader=response.body.getReader(),decoder=new TextDecoder();let bytes=0;
+      for(;;){const chunk=await reader.read();if(chunk.done)break;bytes+=chunk.value.length;html+=decoder.decode(chunk.value,{stream:true});show(Math.min(99,Math.floor(bytes/size*100))+"%")}
+      html+=decoder.decode();
+    }else html=await response.text();
+    if(!/<script\b[^>]*\bid=["']aru-miniapp["']/i.test(html))throw new Error("拉到的不是游戏页面");
+    if(!/<[a-z][^>]*\bid\s*=\s*(?:"bijoux-loading"|'bijoux-loading'|bijoux-loading(?=\s|>))/i.test(html)){
+      const css=document.getElementById("shellCss").textContent;
+      const inject="<style>"+css+"</style><script>("+boot.toString()+")()<\/script>";
+      if(!/<head(?:\s[^>]*)?>/i.test(html))throw new Error("游戏页面结构异常");
+      html=html.replace(/<head(?:\s[^>]*)?>/i,head=>head+inject);
+    }
+    show("100%");
+    document.open();document.write(html);document.close();
+  }catch(error){show("首饰盒没打开，请检查网络后重新打开卡片（"+(error?.message||error)+"）",true)}
+})();
+</script>
+</body>
+</html>
