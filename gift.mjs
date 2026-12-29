@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import zlib from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-const CARD_SHA256 = "6cde10b5f040c978ee3af25dc11d35736056b27d22aec62042ddb56ba3910e90"; // updated by scripts/release.py
+const CARD_SHA256 = "ecb8b94e4564c1a6e7648719bcd2dbea08bfacf9e0349f4fd059813717c0a007"; // updated by scripts/release.py
 const file=process.env.BIJOUX_CARD||fileURLToPath(new URL('./index.html',import.meta.url));
 function load(file){
  const bytes=fs.readFileSync(file);

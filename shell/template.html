@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>珠光宝气 · 云端版</title>
+<style id="bijoux-loading-style">__LOADER_CSS__</style>
 <style>html,body{margin:0;height:100%;background:__LOADER_BG__}#shellError{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:__LOADER_INK__;font:14px/1.8 -apple-system,sans-serif}#shellError[hidden]{display:none}</style>
 <script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
 </head>
 <body>
+__LOADER_MARKUP__
 <div id="shellError" hidden role="alert"></div>
 <script>
 (async()=>{
@@ -22,10 +24,10 @@
     if(response.url){const actual=new URL(response.url);if(actual.origin!==url.origin||actual.pathname!==url.pathname)throw new Error("游戏地址异常")}
     const html=await response.text();
     if(!/<script\b[^>]*\bid=["']aru-miniapp["']/i.test(html))throw new Error("拉到的不是游戏页面");
-    // The game owns the sole visible loading UI. No duplicate loading text or overlay.
-    window.__bijouxShellLoaded=true;
+    // Replace the document with the same centered Loading label; never overlay a second loader.
     document.open();document.write(html);document.close();
   }catch(error){
+    document.getElementById("bijoux-loading")?.remove();
     const message=document.getElementById("shellError");
     if(message){message.textContent="首饰盒没打开，请检查网络后重新打开卡片（"+(error?.message||error)+"）";message.hidden=false;}
   }

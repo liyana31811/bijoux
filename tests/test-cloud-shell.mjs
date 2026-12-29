@@ -10,11 +10,12 @@ for(const key of ['iconSymbol','iconMaterial','iconScale','iconShowsNote','iconS
 const nativeStyle=game.match(/<style id="bijoux-loading-style">([\s\S]*?)<\/style>/)[1];
 const bg=nativeStyle.match(/--bijoux-loading-bg:([^;}]+)/)[1],ink=nativeStyle.match(/#bijoux-loading\{[^}]*color:(#[0-9a-fA-F]{6});/)[1];
 assert.ok(shell.includes('background:'+bg));assert.ok(shell.includes('color:'+ink));
-assert.match(game,/<div id="bijoux-loading" role="status"><div class="loadLine"><b>Loading\.\.\.<\/b><p><\/p><\/div>/);
+const label='<div id="bijoux-loading" role="status"><b>Loading...</b></div>';
+assert.ok(shell.includes(label));assert.ok(game.includes(label));assert.equal(shell.match(/<style id="bijoux-loading-style">([\s\S]*?)<\/style>/)[1],nativeStyle);
 assert.match(nativeStyle,/html:not\(\[data-first-frame\]\)\{background:var\(--bijoux-loading-bg\)\}/);assert.match(nativeStyle,/#bijoux-loading\{[^}]*background:var\(--bijoux-loading-bg\)/);
 assert.match(nativeStyle,/font:400 34px\/1.6 "Pinyon Script"/);
-assert.match(nativeStyle,/\.loadLine\{display:flex;align-items:baseline/);
-assert.doesNotMatch(shell,/Loading\.\.\.|id="shellLoad"|Pinyon Script|__GAME_SIZE__|外壳卡小样/);
+assert.doesNotMatch(nativeStyle,/shellB|animation:/);assert.match(nativeStyle,/src:url\(data:font\/woff2;base64,/);assert.match(nativeStyle,/SIL OPEN FONT LICENSE/);
+assert.doesNotMatch(shell,/id="shellLoad"|__GAME_SIZE__|外壳卡小样|100%<\/p>/);
 const script=[...shell.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
 const fixture='<html><head><script id="aru-miniapp" type="application/json">{}</script></head><body><div id="bijoux-loading"></div></body></html>';
 async function run({html=fixture,failed=false,redirect=false}={}){
@@ -26,8 +27,8 @@ async function run({html=fixture,failed=false,redirect=false}={}){
   await vm.runInNewContext(script,ctx);
   return {page,message,request,window,hostReady};
 }
-let r=await run();assert.equal(r.page,fixture);assert.equal(r.window.__bijouxShellLoaded,true);assert.equal(r.hostReady,true);assert.equal(r.message.hidden,true);assert.equal(r.request.opts.cache,'no-store');
+let r=await run();assert.equal(r.page,fixture);assert.equal(r.window.__bijouxShellLoaded,undefined);assert.equal(r.hostReady,true);assert.equal(r.message.hidden,true);assert.equal(r.request.opts.cache,'no-store');
 r=await run({failed:true});assert.equal(r.page,null);assert.match(r.message.textContent,/HTTP 503/);assert.equal(r.message.hidden,false);
 r=await run({redirect:true});assert.equal(r.page,null);assert.match(r.message.textContent,/游戏地址异常/);
 r=await run({html:'not the game'});assert.equal(r.page,null);assert.match(r.message.textContent,/不是游戏页面/);
-console.log('Cloud shell: no loading text, shared colors, canonical tools/icon, exact HTML handoff, URL/network errors passed');
+console.log('Cloud shell: identical Loading label/style, no percentage, canonical tools/icon, exact HTML handoff and errors passed');

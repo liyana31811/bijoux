@@ -143,7 +143,7 @@ Our gemstone reference library and foundational material draw on Gemstone Worksh
 
 `index.html` 是打包后的独立运行成品，包含渲染、游戏逻辑及内嵌素材；目前仓库未公开完整的未压缩开发工程。离线礼物工具及发布检查脚本可以直接阅读。
 
-修改后运行 `python3 scripts/release.py --build`，生成一致的完整安装包、云端外壳包（同步全部工具声明及加载底色）、同版礼物码工具校验和以及 `SHA256SUMS`；`python3 scripts/release.py --check` 检查发布文件及礼物码、镜中影存档回归测试。每次工具声明有变更，发布时同时更新外壳包并在更新说明中提醒已安装云端版的玩家更新原卡代码；仅修改游戏本体无需重装外壳。外壳源码模板为 `shell/template.html`，生成后的完整外壳代码为 [shell/index.html](shell/index.html)。外壳仅用与游戏相同的底色等待网络下载；唯一可见的 Loading 由游戏本体提供（`id="bijoux-loading"`），外壳不再注入第二套加载文字或进度。配置文件的 `version: 1` 是 Aru 应用包格式版本，不是本游戏的发行修订号。
+修改后运行 `python3 scripts/release.py --build`，生成一致的完整安装包、云端外壳包（同步全部工具声明及加载底色）、同版礼物码工具校验和以及 `SHA256SUMS`；`python3 scripts/release.py --check` 检查发布文件及礼物码、镜中影存档回归测试。每次工具声明有变更，发布时同时更新外壳包并在更新说明中提醒已安装云端版的玩家更新原卡代码；仅修改游戏本体无需重装外壳。外壳源码模板为 `shell/template.html`，生成后的完整外壳代码为 [shell/index.html](shell/index.html)。外壳和游戏共用同一套 Loading 样式和位置（`id="bijoux-loading"`），不显示百分数；下载后直接交接，不额外注入加载层。配置文件的 `version: 1` 是 Aru 应用包格式版本，不是本游戏的发行修订号。
 
 ## 许可 · License
 
