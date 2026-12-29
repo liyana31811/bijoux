@@ -23,11 +23,14 @@ def output():
     ink=re.search(r'#bijoux-loading\{[^}]*color:(#[0-9a-fA-F]{6});',loading.group(1))
     markup=re.search(r'<div id="bijoux-loading" role="status"><b>Loading\.\.\.</b></div>',html)
     assert background and ink and markup, "Missing canonical loading style"
+    palette=re.findall(r'html\[data-v=(?:wine|green|navy|violet|rose|moon|champ)\]\{--lining-bg:[^}]+\}',html)
+    assert len(palette)==7, "Missing canonical lining palette"
     template = (ROOT / "shell/template.html").read_text(encoding="utf-8")
     for key, value in {
         "__TOOL_JSON__": tools.group(1),
         "__LOADER_BG__": background.group(1),
         "__LOADER_CSS__": loading.group(1),
+        "__LOADER_PALETTE__": "".join(palette),
         "__LOADER_MARKUP__": markup.group(0),
         "__LOADER_INK__": ink.group(1),
     }.items():

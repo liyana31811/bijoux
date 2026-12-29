@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>珠光宝气 · 云端版</title>
 <style id="bijoux-loading-style">__LOADER_CSS__</style>
+<style>__LOADER_PALETTE__</style>
 <style>html,body{margin:0;height:100%;background:__LOADER_BG__}#shellError{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;text-align:center;color:__LOADER_INK__;font:14px/1.8 -apple-system,sans-serif}#shellError[hidden]{display:none}</style>
 <script id="aru-miniapp" type="application/json">__TOOL_JSON__</script>
 </head>
@@ -17,9 +18,27 @@ __LOADER_MARKUP__
   const gameURL="https://liyana31811.github.io/bijoux/index.html";
   try{
     const room=window.PolarisRoom;
-    if(room?.whenReady)try{await Promise.race([Promise.resolve().then(()=>room.whenReady()),new Promise(resolve=>setTimeout(()=>resolve(null),2300))])}catch{}
+    const root=document.documentElement;
+    const choose=saved=>{
+      let lining=saved?.lining;if(lining==="pink")lining="rose";
+      const v=/^(wine|green|navy|violet|rose|moon|champ)$/.test(lining)?lining:saved?"violet":"wine";
+      root.dataset.v=v;return v;
+    };
+    const unpack=value=>{const state=value?.state||value;return state&&typeof state==="object"?state:null};
+    const bounded=async(fn,ms)=>{let timer;try{return unpack(await Promise.race([Promise.resolve().then(fn),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),ms)})]))}catch{return null}finally{clearTimeout(timer)}};
+    const loadLining=async()=>{
+      if(!room){let saved=null;try{saved=JSON.parse(localStorage.getItem("xiaoYinLouV1"))}catch{};return choose(saved)}
+      let color=null,state=null;
+      if(room.getState){state=await bounded(()=>room.getState(),450);if(state?.xiaoYinLouV1)color=choose(state.xiaoYinLouV1)}
+      let ready=null;if(room.whenReady)ready=await bounded(()=>room.whenReady(),2300);
+      if(ready?.xiaoYinLouV1)color=choose(ready.xiaoYinLouV1);
+      if(!color&&room.getState){const current=await bounded(()=>room.getState(),700);if(current)color=choose(current.xiaoYinLouV1)}
+      if(!color&&ready)color=choose(ready.xiaoYinLouV1);
+      return color;
+    };
     const url=new URL(gameURL);url.searchParams.set("t",String(Date.now()));
-    const response=await fetch(url.href,{cache:"no-store"});
+    // Fetch immediately while the local card resolves its saved color.
+    const [response,lining]=await Promise.all([fetch(url.href,{cache:"no-store"}),loadLining()]);
     if(!response.ok)throw new Error("HTTP "+response.status);
     if(response.url){const actual=new URL(response.url);if(actual.origin!==url.origin||actual.pathname!==url.pathname)throw new Error("游戏地址异常")}
     const html=await response.text();
@@ -27,6 +46,7 @@ __LOADER_MARKUP__
     // Carry the original pulse into the game; the replacement never overlays a second loader.
     const pulse=document.getElementById("bijoux-loading")?.querySelector("b")?.getAnimations?.()[0];
     if(pulse&&Number.isFinite(pulse.currentTime))window.__bijouxLoadingPulse={phase:pulse.currentTime%2400,at:Date.now()};
+    if(lining)window.__bijouxLoadingLining=lining;
     document.open();document.write(html);document.close();
   }catch(error){
     document.getElementById("bijoux-loading")?.remove();
