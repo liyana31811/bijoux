@@ -17,16 +17,15 @@ def output():
         raise ValueError("Missing canonical Aru tool declaration")
     spec = json.loads(tools.group(1))
     assert len({a["id"] for a in spec["actions"]}) == len(spec["actions"]) > 0
-    palette = re.findall(r'html\[data-v=(?:wine|green|navy|violet|rose|moon|champ)\]\{--lining-bg:[^}]+\}',html)
-    assert len(palette)==7, "Missing canonical lining palette"
     loading = re.search(r'<style id="bijoux-loading-style">(.*?)</style>',html,re.S)
     assert loading, "Missing canonical native loader style"
+    colors=re.search(r'#bijoux-loading\{[^}]*background:(#[0-9a-fA-F]{6});color:(#[0-9a-fA-F]{6});',loading.group(1))
+    assert colors, "Missing canonical loading colors"
     template = (ROOT / "shell/template.html").read_text(encoding="utf-8")
     for key, value in {
         "__TOOL_JSON__": tools.group(1),
-        "__LOADER_CSS__": loading.group(1).replace("#bijoux-loading","#shellLoad"),
-        "__PALETTE__": "".join(palette),
-        "__GAME_SIZE__": str(len(game)),
+        "__LOADER_BG__": colors.group(1),
+        "__LOADER_INK__": colors.group(2),
     }.items():
         assert template.count(key)==1, key
         template=template.replace(key,value)
@@ -53,4 +52,4 @@ def check():
     with zipfile.ZipFile(ROOT/SHELL_ZIP) as z:
         assert sorted(z.namelist())==["index.html","manifest.json"] and z.testzip() is None
         assert z.read("index.html")==html and z.read("manifest.json")==manifest
-    print("Cloud shell verified: canonical tools, game byte count, palette, archive")
+    print("Cloud shell verified: canonical tools, loading colors, archive")
