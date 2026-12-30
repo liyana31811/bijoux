@@ -9187,8 +9187,8 @@ varying vec3 vW;uniform vec3 bgc;`).replace("#include <opaque_fragment>",`outgoi
 // surface normal, and wrap around the neck edge before entering the hidden rear.
 const pad=(b.lift-.60)*displayScale,ang=(X,Y)=>Math.acos(Math.pow(Ct(X/c(T+Y)),h/2));
 const surface=(phi,Y)=>{const yy=T+Y,a=c(yy),z=u(yy)*(phi<0?.72:1),A=Math.cos(phi),B=Math.sin(phi),X=a*Math.pow(Math.max(0,A),2/h),Z=Math.sign(B)*z*Math.pow(Math.abs(B),2/h),fx=Math.pow(Math.max(0,X/a),h-1)/a,fz=Math.sign(Z)*Math.pow(Math.abs(Z/z),h-1)/z,dy=.02,da=(c(yy+dy)-c(yy-dy))/(2*dy),dz=(u(yy+dy)-u(yy-dy))/(2*dy)*(phi<0?.72:1),fy=-Math.pow(X/a,h)*da/a-Math.pow(Math.abs(Z/z),h)*dz/z,N=me(fx,fy,fz).normalize();add(X+pad*N.x,Y+pad*N.y,Z+pad*N.z-w)};
-for(let j=0;j<=22;j++){let t=j*Math.PI/44,X=24*Math.sin(t),Y=-19+16*(1-Math.cos(t));surface(ang(X,Y),Y)}
-for(let Y=-1;Y<=23;Y+=2)surface(ang(24,Y),Y);
+// A softly rounded teardrop narrows continuously downward instead of a squared U.
+for(let j=0;j<=60;j++){const q=j/60,X=24*q,Y=-19+42*(Math.cosh(2.5*q)-1)/(Math.cosh(2.5)-1);surface(ang(X,Y),Y)}
 // A real necklace embraces the base of the neck, not the tip. Keep the upper
 // strands in line with their visible sides as the shoulder tapers into the neck.
 const from=ang(24,23),to=-ang(7,42);

@@ -86,7 +86,7 @@ const necklaceRecipes=['\u9879\u94fe\uff0c\u73e0\u4e32\u94fe\uff0c\u9ec4\u91d1\u
 for(const recipe of necklaceRecipes){
  const parsed=mt(recipe);assert.ok(parsed.ok);
  const model=cE(ctx,parsed.ok,'auction-wrap'),seat=auctionStand.seat(model),sampler=seat.drape(),plan=fullNeckPlan(parsed.ok);
- let nearSide=false,front=false,back=false,minUpperX=Infinity,maxEdgeX=0;
+ let nearSide=false,front=false,back=false,minUpperX=Infinity,maxEdgeX=0,lower=null;
  assert.equal(seat.displayScale,.8);
  for(let offset=0;offset<=plan.half*plan.pitch;offset+=.5){
   const pt=sampler(offset).multiplyScalar(seat.displayScale).add(new qi.Vector3(...seat.pos)),X=pt.x,Y=pt.y,Z=pt.z;
@@ -94,9 +94,11 @@ for(const recipe of necklaceRecipes){
   const width=c(Y),depth=u(Y)*(Z<0?.72:1),F=(Math.abs(X)/width)**h+(Math.abs(Z)/depth)**h;
   assert.ok(F>=.999,'bead centre entered neck velvet: '+JSON.stringify({recipe,offset,X,Y,Z,F}));
   if(Y>60&&Y<75&&Z>=0)minUpperX=Math.min(minUpperX,X);
+  if(Z>0&&(!lower||Math.abs(Y-30)<Math.abs(lower.Y-30)))lower={X,Y};
   if(Y>65){if(X>width){nearSide=true;maxEdgeX=Math.max(maxEdgeX,X)}front ||= Z>0;back ||= Z<0}
  }
  assert.ok(nearSide&&front&&back,'necklace must visibly follow the outer neck before wrapping behind');
  assert.ok(maxEdgeX-minUpperX<3,'necklace should remain aligned with the upper strands, not form projecting ears');
+ assert.ok(lower&&lower.X/maxEdgeX>.5&&lower.X/maxEdgeX<.8,'lower drape should taper naturally, not form a squared U or a sharp V');
 }
 console.log('PASS auction necklaces wrap outside velvet in pearl and diamond sizes');
