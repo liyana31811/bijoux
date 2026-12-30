@@ -8,7 +8,7 @@ globalThis.window=globalThis;
 globalThis.document={getElementById:()=>({textContent:''}),createElement:()=>({style:{},getContext:()=>({})}),documentElement:{style:{}}};
 globalThis.localStorage={getItem:()=>null};globalThis.location={href:'https://localhost/'};
 Function(html.match(/<script id="stock">([\s\S]*?)<\/script>/)[1])();
-const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan};})();')();
+const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan,Zi,by,drawSizeRange,ry,GS,SP,wP,Bn}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan,Zi,by,drawSizeRange,ry,GS,SP,wP,Bn};})();')();
 const ctx=Gb({}),camera=new qi.PerspectiveCamera(20,1,.5,60);camera.updateMatrixWorld(true);
 const ringBases=["素圈","碎钻圈","扭绳圈","三石戒","排戒","交绕圈","分叉圈","花丝圈","双环圈","椭圆花丝圈","扇纹花丝圈","卷草花丝圈","七石花戒","花冠围镶","递减钻肩","双排宽戒","水滴透空","水滴圆芯","马眼透空","马眼圆芯"];
 const recipes=[...ringBases.map(base=>"戒指，"+base+"，白金，钻石，名字：试"+base),
@@ -102,3 +102,29 @@ for(const recipe of necklaceRecipes){
  assert.ok(lower&&lower.X/maxEdgeX>.5&&lower.X/maxEdgeX<.8,'lower drape should taper naturally, not form a squared U or a sharp V');
 }
 console.log('PASS auction necklaces wrap outside velvet in pearl and diamond sizes');
+
+// Pearl clasp must receive neutral vertex colors instead of rendering black.
+const pearlNeck=mt('\u9879\u94fe\uff0c\u73e0\u4e32\u94fe\uff0c\u9ec4\u91d1\uff0c\u73cd\u73e0\uff0c8\u6beb\u7c73\uff0c\u540d\u5b57\uff1a\u6162\u65f6').ok;
+assert.equal(fullNeckPlan(pearlNeck).count,47);
+const claspModel=cE(ctx,pearlNeck,'clasp-regression');
+let claspCount=0;claspModel.o.traverse(mesh=>{
+ if(mesh.isMesh&&mesh.geometry.type==='RoundedBoxGeometry'&&mesh.material.vertexColors){
+  claspCount++;assert.ok(mesh.geometry.getAttribute('color'));assert.ok(Array.from(mesh.geometry.getAttribute('color').array).every(v=>v===1));assert.equal(mesh.material,ctx.gold);
+ }
+});assert.equal(claspCount,2);
+const pearlWrist=mt('\u624b\u956f\uff0c\u73e0\u4e32\uff0c\u9ec4\u91d1\uff0c\u73cd\u73e0\uff0c8\u6beb\u7c73\uff0c\u540d\u5b57\uff1a\u8bd5\u73e0');
+assert.ok(pearlWrist.ok&&!pearlWrist.tips.length);assert.equal(pearlWrist.ok.mm,8);
+const wristModel=cE(ctx,pearlWrist.ok,'pearl-wrist-regression');let wristCount=0;
+wristModel.o.traverse(mesh=>{if(mesh.isInstancedMesh&&mesh.material===ctx.pearl)wristCount+=mesh.count});
+assert.equal(wristCount,by(pearlWrist.ok).main[0].n);assert.ok(Zi(pearlWrist.ok)>1500);
+assert.deepEqual(drawSizeRange(pearlNeck),[5.5,6.5,8.5]);assert.deepEqual(drawSizeRange(pearlWrist.ok),[7,8.5,10]);
+const historical=ry('2026-12-30',{seed:'auctiondrapereg48',pool:9});assert.ok(historical.pieces.some(x=>x.name==='\u6162\u65f6'&&mt(x.r).ok.mm===8));
+console.log('PASS pearl strand clasp, wrist material and historical auction');
+
+const blackWrist=mt('\u624b\u956f\uff0c\u73e0\u4e32\uff0c\u9ec4\u91d1\uff0c\u5927\u6eaa\u5730\u9ed1\u73cd\u73e0\uff0c8\u6beb\u7c73');
+assert.ok(blackWrist.ok&&!blackWrist.tips.length);
+const blackModel=cE(ctx,blackWrist.ok,'black-pearl-wrist');let darkCount=0;
+blackModel.o.traverse(m=>{if(m.isInstancedMesh&&m.material.color.r<.1)darkCount+=m.count});
+assert.equal(darkCount,by(blackWrist.ok).main[0].n);
+assert.ok(mt('\u624b\u956f\uff0c\u73e0\u4e32\uff0c\u9ec4\u91d1\uff0c\u8349\u8393\uff0c8\u6beb\u7c73').err);
+console.log('PASS black pearl wrist, novelty shapes remain excluded');
