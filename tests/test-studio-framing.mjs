@@ -8,7 +8,7 @@ globalThis.window=globalThis;
 globalThis.document={getElementById:()=>({textContent:''}),createElement:()=>({style:{},getContext:()=>({})}),documentElement:{style:{}}};
 globalThis.localStorage={getItem:()=>null};globalThis.location={href:'https://localhost/'};
 Function(html.match(/<script id="stock">([\s\S]*?)<\/script>/)[1])();
-const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE};})();')();
+const {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan}=Function('return '+source+';return {qi,Gb,cE,mt,trackStudioEarMount,studioPhotoPose,studioProjectedBounds,frameStudioJewelry,studioJewelryTurn,JE,hy,fullNeckPlan};})();')();
 const ctx=Gb({}),camera=new qi.PerspectiveCamera(20,1,.5,60);camera.updateMatrixWorld(true);
 const ringBases=["素圈","碎钻圈","扭绳圈","三石戒","排戒","交绕圈","分叉圈","花丝圈","双环圈","椭圆花丝圈","扇纹花丝圈","卷草花丝圈","七石花戒","花冠围镶","递减钻肩","双排宽戒","水滴透空","水滴圆芯","马眼透空","马眼圆芯"];
 const recipes=[...ringBases.map(base=>"戒指，"+base+"，白金，钻石，名字：试"+base),
@@ -78,3 +78,22 @@ for(const recipe of ['项链，珠串链，黄金，珍珠，8毫米，名字：
  }
  console.log('PASS auction full strand',recipe);
 }
+
+// Regression for actual auction-neck geometry: both sides must go around velvet, not through it.
+const c=hy([[0,30],[12,35.5],[30,38.5],[46,36],[58,27.5],[68,21.5],[76,20.2],[86,20.4]]),u=hy([[0,9],[20,13],[40,13.5],[56,12.5],[70,13.5],[86,14.5]]),h=2.3;
+const necklaceRecipes=['\u9879\u94fe\uff0c\u73e0\u4e32\u94fe\uff0c\u9ec4\u91d1\uff0c\u73cd\u73e0\uff0c8\u6beb\u7c73\uff0c\u540d\u5b57\uff1a\u73e0\u4e32','\u9879\u94fe\uff0c\u73e0\u4e32\u94fe\uff0c\u9ec4\u91d1\uff0c\u73cd\u73e0\uff0c12\u6beb\u7c73\uff0c\u540d\u5b57\uff1a\u5927\u73e0','\u9879\u94fe\uff0c\u6ee1\u94bb\u94fe\uff0c\u767d\u91d1\uff0c\u56db\u722a\uff0c\u5706\u5f62\uff0c\u94bb\u77f3\uff0c3\u6beb\u7c73\uff0c\u540d\u5b57\uff1a\u6ee1\u94bb'];
+
+for(const recipe of necklaceRecipes){
+ const parsed=mt(recipe);assert.ok(parsed.ok);
+ const model=cE(ctx,parsed.ok,'auction-wrap'),seat=auctionStand.seat(model),sampler=seat.drape(),plan=fullNeckPlan(parsed.ok);
+ let nearSide=false,front=false,back=false;
+ for(let offset=0;offset<=plan.half*plan.pitch;offset+=.5){
+  const pt=sampler(offset).add(new qi.Vector3(...seat.pos)),X=pt.x,Y=pt.y,Z=pt.z;
+  if(Y<0||Y>84)continue;
+  const width=c(Y),depth=u(Y)*(Z<0?.72:1),F=(Math.abs(X)/width)**h+(Math.abs(Z)/depth)**h;
+  assert.ok(F>=.999,'bead centre entered neck velvet: '+JSON.stringify({recipe,offset,X,Y,Z,F}));
+  if(Y>65){nearSide ||= X>width;front ||= Z>0;back ||= Z<0}
+ }
+ assert.ok(nearSide&&front&&back,'necklace must visibly follow the outer neck before wrapping behind');
+}
+console.log('PASS auction necklaces wrap outside velvet in pearl and diamond sizes');
