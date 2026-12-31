@@ -1,6 +1,6 @@
 # 珠光寶氣｜完整配方与款式参考
 
-普通打造不用先读本页；可以只指定种类、石种、金属或设计方向，让工坊补全。直接礼物需要完整具体配方，避免收礼时意外换款。款式按此项目的真实模型限制；新增宝石优先查 [宝石花工坊 · Gemstone Workshop 原名录](https://github.com/Eridanus-Multiverse/Gemstone-Workshop/blob/main/web/gems.json) 或 Aru `jewel_gems`，以当前卡能识别的词为准。Aru 中 `jewel_styles` 可按类别或关键词查询，无需每次调用。照片指定样式时先看支持的模型，做不到就明确说明近似方案。
+普通打造不用先读本页；可以只指定种类、石种、金属或设计方向，让工坊补全。直接礼物需要完整具体配方，避免收礼时意外换款。款式按此项目的真实模型限制；新增宝石优先查 [宝石花工坊 · Gemstone Workshop 原名录](https://github.com/Eridanus-Multiverse/Gemstone-Workshop/blob/main/web/gems.json) 或 Aru `jewel_look(op=gems)`，以当前卡能识别的词为准。Aru 中 `jewel_look(op=styles)` 可按类别或关键词查询，无需每次调用。照片指定样式时先看支持的模型，做不到就明确说明近似方案。
 
 ## 47 种真实款式索引
 
@@ -82,7 +82,7 @@
 主石，从下面四类里选一样：
 · 常用宝石：钻石、红宝石、蓝宝石、祖母绿、海蓝宝、紫水晶、黄水晶、粉碧玺、橄榄石、月光石、珍珠
 · 玉：帝王绿、冰种飘花、紫罗兰、羊脂白
-· 更多宝石：宝石花工坊的石头都能直接写名字，颜色和纹路是石头自带的。想按产地、颜色、通透来挑，有 jewel_gems 就用它查，说明里有「查宝石」就照那一段；都没有，就写你确定的名字
+· 更多宝石：宝石花工坊的石头都能直接写名字，颜色和纹路是石头自带的。想按产地、颜色、通透来挑，有 jewel_look(op=gems) 就用它查，说明里有「查宝石」就照那一段；都没有，就写你确定的名字
 · 小花样或花体字，见下面
 
 新接入款式（写名字即可按真实参数设计）：
@@ -136,5 +136,5 @@
 
 ## 工具与离线礼物
 
-`jewel_sample` 生成样品，`jewel_send` 送出；`jewel_look` 核图鉴与原配方；`jewel_place` 摆放；`jewel_theme` 保存/复原；`jewel_auction` 只读推荐，不能代拍；`jewel_fill` 仅在对方明确需要福袋时填空位，不算送礼。福袋的精致/奢华是两组现成作品；拍卖始终只有同一档，其随机图录与福袋或个人收藏无关。`jewel_styles`/`jewel_gems` 均只读。`jewel_styles` 可按「耳环」或旧称「耳坠」查询同一类别。收到 [BIJOUX_WISH] 按提示回完整JSON/礼物码，不调用其他工具。离线使用同目录 `gift.mjs` 和 `index.html`；请将二者放在同一目录，按本仓库 GIFT-CODES.md 使用。
+`jewel_act(op=sample)` 生成样品，`jewel_send` 送出；`jewel_look` 核图鉴与原配方；`jewel_act(op=place)` 摆放；`jewel_act(op=theme)` 保存/复原；`jewel_look(op=auction)` 只读推荐，不能代拍；`jewel_act(op=fill)` 仅在对方明确需要福袋时填空位，不算送礼。福袋的精致/奢华是两组现成作品；拍卖始终只有同一档，其随机图录与福袋或个人收藏无关。`jewel_look(op=styles)`/`jewel_look(op=gems)` 均只读。`jewel_look(op=styles)` 可按「耳环」或旧称「耳坠」查询同一类别。新版详细动作字段可由 `jewel_look(op=help)` 按需查询。如果仍使用旧外壳，按已注册的旧工具名操作；原卡替换外壳即可升级。收到 [BIJOUX_WISH] 按提示回完整JSON/礼物码，不调用其他工具。离线使用同目录 `gift.mjs` 和 `index.html`；请将二者放在同一目录，按本仓库 GIFT-CODES.md 使用。
 
