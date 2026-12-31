@@ -60,6 +60,7 @@ def check():
     subprocess.run(["node", str(ROOT / "tests" / "test-naming-focus.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-hanging-gravity.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-resume-recovery.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
+    subprocess.run(["node", str(ROOT / "tests" / "test-inspection-turn.mjs"), str(ROOT / "index.html")], cwd=ROOT, check=True)
     shell.check()
     subprocess.run(["node", str(ROOT / "tests" / "test-cloud-shell.mjs")], cwd=ROOT, check=True)
     subprocess.run(["node", str(ROOT / "tests" / "test-shell-copy.mjs")], cwd=ROOT, check=True)
